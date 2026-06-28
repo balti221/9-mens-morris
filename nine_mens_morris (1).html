@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nine Men's Morris</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+/* ═══ TOKENS ═══ */
+:root{
+  --bg:       #13100a;
+  --panel:    #1e1609;
+  --panel2:   #251d0c;
+  --border:   #4a2e10;
+  --border2:  #6b4118;
+  --gold:     #c9922a;
+  --gold2:    #e8b84b;
+  --gold3:    #f5d070;
+  --cream:    #e8d5b0;
+  --dim:      #7a5c30;
+  --dim2:     #5a3e1a;
+  --red:      #c0392b;
+  --red2:     #e74c3c;
+  --green:    #27ae60;
+  --blue:     #2980b9;
+  --wood1:    #c49050;
+  --wood2:    #d4a96a;
+  --wood3:    #b07830;
+  --woodline: #5c3410;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);
+  font-family:'Crimson Text',serif;color:var(--cream);}
+
+/* ═══ LAYOUT ═══ */
+#app{
+  display:grid;
+  grid-template-columns:240px 1fr 240px;
+  grid-template-rows:68px 1fr 58px;
+  height:100vh;width:100vw;
+}
+
+/* ═══ HEADER ═══ */
+#header{
+  grid-column:1/-1;
+  background:linear-gradient(180deg, #2a1d09 0%, #1e1508 100%);
+  border-bottom:2px solid var(--border2);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;
+  box-shadow:0 2px 20px rgba(0,0,0,0.5);
+}
+.hdr-left{display:flex;align-items:center;gap:14px;}
+.hdr-icon{font-size:28px;line-height:1;}
+#header h1{
+  font-family:'Cinzel',serif;font-size:20px;font-weight:700;
+  letter-spacing:4px;color:var(--gold2);
+  text-shadow:0 0 20px rgba(232,184,75,0.3);
+}
+.hdr-sub{font-size:11px;color:var(--dim);letter-spacing:2px;margin-top:2px;}
+.hdr-right{display:flex;align-items:center;gap:10px;}
+
+/* Mode buttons */
+.mode-btn{
+  padding:7px 20px;font-family:'Cinzel',serif;font-size:11px;letter-spacing:1.5px;
+  background:transparent;border:1px solid var(--border2);color:var(--dim);
+  cursor:pointer;border-radius:20px;transition:all 0.2s;text-transform:uppercase;
+}
+.mode-btn:hover{border-color:var(--gold);color:var(--gold2);}
+.mode-btn.active{
+  background:linear-gradient(135deg,var(--gold),#a06e18);
+  border-color:var(--gold);color:#1a0e00;font-weight:700;
+  box-shadow:0 2px 10px rgba(201,146,42,0.4);
+}
+
+/* Sound button */
+#soundBtn{
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,0.04);border:1px solid var(--border2);
+  color:var(--dim);font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+}
+#soundBtn:hover{border-color:var(--gold);color:var(--gold2);}
+#soundBtn.on{color:var(--gold2);border-color:var(--gold);background:rgba(201,146,42,0.12);}
+
+/* ═══ SIDE PANELS ═══ */
+.side-panel{
+  background:var(--panel);
+  display:flex;flex-direction:column;align-items:stretch;
+  padding:16px 14px;gap:12px;overflow:hidden;
+  border-top:none;
+}
+#left-panel{ border-right:2px solid var(--border);}
+#right-panel{border-left: 2px solid var(--border);}
+
+/* Player card */
+.pcard{
+  background:linear-gradient(160deg,rgba(255,255,255,0.03),rgba(0,0,0,0.2));
+  border:1.5px solid var(--border);
+  border-radius:10px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:10px;
+  transition:border-color 0.3s,box-shadow 0.3s,transform 0.2s;
+  position:relative;overflow:hidden;
+}
+.pcard::before{
+  content:'';position:absolute;inset:0;border-radius:10px;
+  background:linear-gradient(160deg,rgba(201,146,42,0.0),rgba(201,146,42,0.0));
+  transition:background 0.3s;pointer-events:none;
+}
+.pcard.active{
+  border-color:var(--gold2);
+  box-shadow:0 0 0 1px rgba(232,184,75,0.2), 0 4px 24px rgba(201,146,42,0.2);
+  transform:translateY(-1px);
+}
+.pcard.active::before{
+  background:linear-gradient(160deg,rgba(201,146,42,0.06),rgba(201,146,42,0.0));
+}
+.pcard-top{display:flex;justify-content:space-between;align-items:center;}
+.pcard-label{font-family:'Cinzel',serif;font-size:9px;letter-spacing:3px;
+  color:var(--dim);text-transform:uppercase;}
+.pcard-turn-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--gold2);
+  box-shadow:0 0 8px var(--gold2);
+  opacity:0;transition:opacity 0.3s;
+}
+.pcard.active .pcard-turn-dot{opacity:1;}
+.pcard-name{font-family:'Cinzel',serif;font-size:17px;font-weight:700;
+  color:var(--cream);display:flex;align-items:center;gap:8px;}
+.pcard-piece-icon{
+  width:20px;height:20px;border-radius:50%;flex-shrink:0;
+  box-shadow:0 2px 6px rgba(0,0,0,0.5);
+}
+.piece-icon-black{background:radial-gradient(circle at 35% 30%,#666,#0a0a0a);}
+.piece-icon-white{background:radial-gradient(circle at 35% 30%,#fff,#bbb);border:1px solid #ccc;}
+
+/* Piece tray */
+.ptray{display:flex;gap:5px;flex-wrap:wrap;}
+.ptray-piece{
+  width:14px;height:14px;border-radius:50%;
+  box-shadow:0 1px 3px rgba(0,0,0,0.6);
+  transition:opacity 0.25s,transform 0.2s;
+}
+.ptray-piece.p1{background:radial-gradient(circle at 35% 30%,#666,#0a0a0a);}
+.ptray-piece.p2{background:radial-gradient(circle at 35% 30%,#fff,#bbb);}
+.ptray-piece.spent{opacity:0.1;transform:scale(0.8);}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.stat-item{
+  background:rgba(0,0,0,0.25);border:1px solid var(--border);
+  border-radius:6px;padding:7px 10px;
+  display:flex;flex-direction:column;gap:2px;
+}
+.stat-label{font-size:9px;letter-spacing:1.5px;color:var(--dim);text-transform:uppercase;}
+.stat-val{font-family:'Cinzel',serif;font-size:18px;font-weight:700;color:var(--cream);}
+
+/* Info box */
+.infobox{
+  background:rgba(0,0,0,0.2);border:1px solid var(--border);
+  border-radius:8px;padding:12px 14px;flex:1;overflow-y:auto;
+}
+.infobox h3{
+  font-family:'Cinzel',serif;font-size:10px;letter-spacing:2.5px;
+  color:var(--gold);margin-bottom:9px;text-transform:uppercase;
+  padding-bottom:6px;border-bottom:1px solid var(--border);
+}
+.infobox ul{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.infobox li{
+  font-size:12px;color:var(--dim);line-height:1.5;
+  padding-left:14px;position:relative;
+}
+.infobox li::before{content:'▸';position:absolute;left:0;color:var(--gold);font-size:10px;top:2px;}
+.infobox li b{color:var(--cream);}
+
+/* Phase tracker */
+.phase-track{display:flex;flex-direction:column;gap:6px;}
+.phase-item{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 12px;border-radius:6px;
+  border:1px solid var(--border);
+  background:rgba(0,0,0,0.2);
+  transition:all 0.3s;font-size:12px;color:var(--dim);
+}
+.phase-item.active{
+  border-color:var(--gold);color:var(--cream);
+  background:rgba(201,146,42,0.1);
+}
+.phase-num{
+  width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cinzel',serif;font-size:11px;font-weight:700;
+  border:1px solid var(--border);color:var(--dim);
+  flex-shrink:0;transition:all 0.3s;
+}
+.phase-item.active .phase-num{
+  background:var(--gold);border-color:var(--gold);color:#1a0e00;
+}
+.phase-desc{font-size:11px;line-height:1.35;}
+.phase-desc strong{display:block;font-size:12px;margin-bottom:1px;}
+
+/* ═══ BOARD AREA ═══ */
+#board-area{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 40%, #2a1d08 0%, #0e0a04 100%);
+  overflow:hidden;
+}
+#board-area::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%,transparent 40%,rgba(0,0,0,0.55) 100%);
+}
+#gameCanvas{
+  display:block;border-radius:6px;cursor:default;
+  box-shadow:0 12px 60px rgba(0,0,0,0.75),0 0 0 2px rgba(92,52,16,0.5),
+             0 0 40px rgba(180,120,40,0.08);
+  position:relative;z-index:1;
+}
+
+/* ═══ STATUS BAR ═══ */
+#statusBar{
+  grid-column:1/-1;
+  background:linear-gradient(180deg,#1e1508,#17110a);
+  border-top:2px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;gap:16px;
+  box-shadow:0 -2px 16px rgba(0,0,0,0.4);
+}
+#statusMsg{
+  font-family:'Cinzel',serif;font-size:13px;letter-spacing:2px;
+  color:var(--gold2);flex:1;text-align:center;
+}
+.status-indicator{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--gold2);box-shadow:0 0 8px var(--gold2);
+  animation:pulse 1.5s ease-in-out infinite;flex-shrink:0;
+}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.btn-new{
+  padding:9px 24px;font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;
+  background:linear-gradient(135deg,var(--gold),#9a6e18);
+  color:#1a0e00;border:none;border-radius:20px;cursor:pointer;font-weight:700;
+  transition:filter 0.15s,transform 0.1s;box-shadow:0 2px 12px rgba(201,146,42,0.3);
+  text-transform:uppercase;
+}
+.btn-new:hover{filter:brightness(1.12);transform:translateY(-1px);}
+.btn-new:active{transform:translateY(0);}
+
+/* ═══ WIN OVERLAY ═══ */
+#overlay{
+  display:none;position:fixed;inset:0;z-index:100;
+  background:rgba(0,0,0,0.85);backdrop-filter:blur(4px);
+  align-items:center;justify-content:center;
+}
+#overlay.show{display:flex;}
+#modal{
+  background:linear-gradient(160deg,var(--panel2),var(--panel));
+  border:2px solid var(--gold);border-radius:16px;
+  padding:48px 64px;text-align:center;
+  display:flex;flex-direction:column;gap:16px;
+  box-shadow:0 0 80px rgba(201,146,42,0.25),0 24px 60px rgba(0,0,0,0.6);
+  animation:modalIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes modalIn{from{transform:scale(0.8);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-trophy{font-size:60px;line-height:1;margin-bottom:4px;}
+#modal h2{
+  font-family:'Cinzel',serif;font-size:36px;font-weight:900;
+  letter-spacing:4px;color:var(--gold2);
+}
+#modalSub{font-size:16px;color:var(--dim);font-style:italic;}
+.modal-scores{
+  display:flex;gap:24px;justify-content:center;
+  background:rgba(0,0,0,0.3);border-radius:10px;padding:14px 24px;
+  border:1px solid var(--border);margin:4px 0;
+}
+.mscore{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.mscore-name{font-size:11px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;}
+.mscore-val{font-family:'Cinzel',serif;font-size:28px;font-weight:700;color:var(--cream);}
+.modal-divider{width:1px;background:var(--border);align-self:stretch;}
+.btn-again{
+  padding:14px 48px;font-family:'Cinzel',serif;font-size:14px;letter-spacing:3px;
+  background:linear-gradient(135deg,var(--gold),#9a6e18);
+  color:#1a0e00;border:none;border-radius:30px;cursor:pointer;font-weight:700;
+  box-shadow:0 4px 20px rgba(201,146,42,0.4);transition:filter 0.15s,transform 0.1s;
+  text-transform:uppercase;margin-top:8px;
+}
+.btn-again:hover{filter:brightness(1.12);transform:translateY(-2px);}
+
+/* ═══ SCROLL ═══ */
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* ═══ TOAST ═══ */
+#toast{
+  position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-10px);
+  background:rgba(30,20,8,0.95);border:1px solid var(--gold);border-radius:30px;
+  padding:8px 22px;font-family:'Cinzel',serif;font-size:12px;letter-spacing:2px;
+  color:var(--gold2);pointer-events:none;opacity:0;transition:all 0.25s;
+  z-index:50;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,0.4);
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+<!-- ═══ HEADER ═══ -->
+<div id="header">
+  <div class="hdr-left">
+    <div class="hdr-icon">♟</div>
+    <div>
+      <div id="header-h1" style="font-family:'Cinzel',serif;font-size:20px;font-weight:700;letter-spacing:4px;color:var(--gold2);text-shadow:0 0 20px rgba(232,184,75,0.3);">NINE MEN'S MORRIS</div>
+      <div class="hdr-sub">Classic Strategy Board Game</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <button class="mode-btn active" id="btnPvP" onclick="setMode('pvp')">vs Player</button>
+    <button class="mode-btn"        id="btnAI"  onclick="setMode('ai')">vs AI</button>
+    <button id="soundBtn" class="on" onclick="toggleSound()" title="Toggle Sound">🔊</button>
+  </div>
+</div>
+
+<!-- ═══ LEFT — Player 1 (Black) ═══ -->
+<div class="side-panel" id="left-panel">
+  <div class="pcard" id="card1">
+    <div class="pcard-top">
+      <div class="pcard-label">Player 1</div>
+      <div class="pcard-turn-dot"></div>
+    </div>
+    <div class="pcard-name">
+      <div class="pcard-piece-icon piece-icon-black"></div>
+      <span id="name1">Black</span>
+    </div>
+    <div class="ptray" id="ptray1"></div>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-label">In Hand</div>
+        <div class="stat-val" id="hand1">9</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">On Board</div>
+        <div class="stat-val" id="board1">0</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Mills</div>
+        <div class="stat-val" id="mills1">0</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Captured</div>
+        <div class="stat-val" id="cap1">0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="infobox">
+    <h3>How to Play</h3>
+    <ul>
+      <li><b>Phase 1:</b> Place 9 pieces on any empty point, one per turn.</li>
+      <li><b>Mill:</b> 3 in a row along a line → remove any opponent piece not in a mill.</li>
+      <li><b>Phase 2:</b> Slide a piece to an adjacent connected point along a line.</li>
+      <li><b>Phase 3:</b> With only 3 pieces, fly to any empty point.</li>
+      <li><b>Win:</b> Reduce opponent to 2 pieces, or block all their moves.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══ BOARD ═══ -->
+<div id="board-area">
+  <canvas id="gameCanvas"></canvas>
+</div>
+
+<!-- ═══ RIGHT — Player 2 (White) ═══ -->
+<div class="side-panel" id="right-panel">
+  <div class="pcard" id="card2">
+    <div class="pcard-top">
+      <div class="pcard-label" id="label2">Player 2</div>
+      <div class="pcard-turn-dot"></div>
+    </div>
+    <div class="pcard-name">
+      <div class="pcard-piece-icon piece-icon-white"></div>
+      <span id="name2">White</span>
+    </div>
+    <div class="ptray" id="ptray2"></div>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-label">In Hand</div>
+        <div class="stat-val" id="hand2">9</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">On Board</div>
+        <div class="stat-val" id="board2">0</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Mills</div>
+        <div class="stat-val" id="mills2">0</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Captured</div>
+        <div class="stat-val" id="cap2">0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase-track" id="phaseTrack">
+    <div class="phase-item active" id="ph1">
+      <div class="phase-num">1</div>
+      <div class="phase-desc"><strong>Placing</strong>Put pieces on board</div>
+    </div>
+    <div class="phase-item" id="ph2">
+      <div class="phase-num">2</div>
+      <div class="phase-desc"><strong>Moving</strong>Slide along lines</div>
+    </div>
+    <div class="phase-item" id="ph3">
+      <div class="phase-num">3</div>
+      <div class="phase-desc"><strong>Flying</strong>Jump anywhere (3 pieces)</div>
+    </div>
+  </div>
+
+  <div class="infobox" style="flex:1">
+    <h3>Mill Rule</h3>
+    <ul>
+      <li>3 pieces in a row along any board line = a <b>Mill</b>.</li>
+      <li>Forming a mill lets you <b>remove</b> one opponent piece.</li>
+      <li>A piece inside a mill <b>cannot</b> be removed — unless all opponent pieces are in mills.</li>
+      <li>Opening and re-closing a mill <b>counts</b> as a new mill.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══ STATUS BAR ═══ -->
+<div id="statusBar">
+  <div class="status-indicator" id="statusDot"></div>
+  <div id="statusMsg">Starting game…</div>
+  <button class="btn-new" onclick="newGame()">New Game</button>
+</div>
+
+</div><!-- #app -->
+
+<!-- ═══ WIN OVERLAY ═══ -->
+<div id="overlay">
+  <div id="modal">
+    <div class="modal-trophy" id="modalTrophy">🏆</div>
+    <h2 id="modalTitle">Winner!</h2>
+    <div id="modalSub">Well played!</div>
+    <div class="modal-scores" id="modalScores"></div>
+    <button class="btn-again" onclick="newGame()">Play Again</button>
+  </div>
+</div>
+
+<!-- ═══ TOAST ═══ -->
+<div id="toast"></div>
+
+<script>
+"use strict";
+// ═══════════════════════════════════════════════════
+//  NINE MEN'S MORRIS  ·  Full OOP Implementation
+//  Classes · Inheritance · Abstract Methods
+//  Encapsulation · Polymorphism · Sets
+// ═══════════════════════════════════════════════════
+
+// ─────────────────────────────────────────────────
+//  SOUND ENGINE  (Web Audio API — no files needed)
+//  Fixed: ctx name clash; lazy-init after first gesture
+// ─────────────────────────────────────────────────
+class SoundEngine {
+  constructor(){ this.ac=null; this.on=true; }
+
+  // Call once from any user-gesture handler to unlock audio
+  unlock(){
+    if(this.ac) return;
+    try{
+      this.ac=new(window.AudioContext||window.webkitAudioContext)();
+      // play a silent buffer to fully unlock on iOS/Chrome
+      const buf=this.ac.createBuffer(1,1,22050);
+      const src=this.ac.createBufferSource();
+      src.buffer=buf; src.connect(this.ac.destination);
+      src.start(0);
+    }catch(e){ this.ac=null; }
+  }
+
+  // Get ready AudioContext — resumes if suspended
+  _ac(){
+    if(!this.ac) return null;
+    if(this.ac.state==='suspended') this.ac.resume();
+    return this.ac;
+  }
+
+  // Single oscillator tone
+  _osc(freq,type,vol,t,dur){
+    const ac=this._ac(); if(!ac) return;
+    try{
+      const o=ac.createOscillator(), g=ac.createGain();
+      o.connect(g); g.connect(ac.destination);
+      o.type=type;
+      o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(vol,t);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.start(t); o.stop(t+dur+0.05);
+    }catch(e){}
+  }
+
+  // White-noise burst through bandpass filter
+  _noise(vol,cutoff,t,dur){
+    const ac=this._ac(); if(!ac) return;
+    try{
+      const len=Math.ceil(ac.sampleRate*dur);
+      const buf=ac.createBuffer(1,len,ac.sampleRate);
+      const data=buf.getChannelData(0);
+      for(let i=0;i<len;i++) data[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2);
+      const src=ac.createBufferSource(); src.buffer=buf;
+      const filt=ac.createBiquadFilter();
+      filt.type='bandpass'; filt.frequency.value=cutoff; filt.Q.value=1.5;
+      const gain=ac.createGain();
+      gain.gain.setValueAtTime(vol,t);
+      gain.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      src.connect(filt); filt.connect(gain); gain.connect(ac.destination);
+      src.start(t); src.stop(t+dur+0.05);
+    }catch(e){}
+  }
+
+  _t(){ const ac=this._ac(); return ac?ac.currentTime:0; }
+
+  // ── Public sounds ──
+
+  // Woody click when placing a piece on the board
+  place(){
+    if(!this.on||!this._ac()) return;
+    const t=this._t();
+    this._osc(200,'triangle',0.35,t,0.06);
+    this._osc(110,'triangle',0.20,t+0.03,0.10);
+    this._noise(0.6,380,t,0.07);
+  }
+
+  // Smooth slide when moving a piece
+  move(){
+    if(!this.on||!this._ac()) return;
+    const t=this._t();
+    this._osc(360,'sine',0.18,t,0.06);
+    this._osc(480,'sine',0.13,t+0.05,0.07);
+    this._noise(0.25,550,t,0.10);
+  }
+
+  // Light ping when selecting a piece
+  select(){
+    if(!this.on||!this._ac()) return;
+    const t=this._t();
+    this._osc(720,'sine',0.16,t,0.06);
+    this._osc(900,'sine',0.10,t+0.05,0.06);
+  }
+
+  // Triumphant arpeggio — mill formed!
+  mill(){
+    if(!this.on||!this._ac()) return;
+    const t=this._t();
+    [523,659,784,1047].forEach((f,i)=>this._osc(f,'sine',0.30,t+i*0.11,0.28));
+    this._osc(130,'triangle',0.38,t,0.55);
+  }
+
+  // Hard thwack — capturing an enemy piece
+  capture(){
+    if(!this.on||!this._ac()) return;
+    const t=this._t();
+    this._noise(0.80,300,t,0.22);
+    this._osc(200,'sawtooth',0.22,t,0.13);
+    this._osc(95,'triangle',0.28,t+0.05,0.20);
+  }
+
+  // Soft two-tone — AI has moved
+  aiMove(){
+    if(!this.on||!this._ac()) return;
+    const t=this._t();
+    this._osc(350,'triangle',0.14,t,0.07);
+    this._osc(460,'triangle',0.11,t+0.07,0.09);
+  }
+
+  // Victory fanfare
+  win(){
+    if(!this.on||!this._ac()) return;
+    const t=this._t();
+    [523,659,784,659,784,1047,784,1047,1319]
+      .forEach((f,i)=>this._osc(f,'sine',0.30,t+i*0.13,0.26));
+    this._osc(130,'triangle',0.42,t,1.6);
+  }
+
+  // Descending sad tones — loss
+  lose(){
+    if(!this.on||!this._ac()) return;
+    const t=this._t();
+    [440,370,311,261,220].forEach((f,i)=>this._osc(f,'sine',0.26,t+i*0.19,0.36));
+  }
+
+  // Wrong click — clicking opponent's piece or an already-occupied spot
+  wrong(){
+    if(!this.on||!this._ac()) return;
+    const t=this._t();
+    this._osc(180,'sawtooth',0.20,t,0.06);
+    this._osc(140,'sawtooth',0.16,t+0.07,0.07);
+  }
+
+  // Stuck — selected piece has no valid moves (completely surrounded)
+  stuck(){
+    if(!this.on||!this._ac()) return;
+    const t=this._t();
+    this._osc(220,'triangle',0.18,t,0.08);
+    this._osc(175,'triangle',0.14,t+0.09,0.10);
+    this._noise(0.28,200,t+0.05,0.12);
+  }
+
+  // Protected — trying to remove a mill-protected opponent piece
+  protected(){
+    if(!this.on||!this._ac()) return;
+    const t=this._t();
+    this._osc(300,'triangle',0.16,t,0.05);
+    this._osc(250,'triangle',0.13,t+0.06,0.07);
+    this._osc(200,'triangle',0.10,t+0.13,0.08);
+  }
+}
+const SFX = new SoundEngine();
+
+// ─────────────────────────────────────────────────
+//  ABSTRACT BASE CLASS — Entity
+// ─────────────────────────────────────────────────
+class Entity {
+  constructor(id){
+    if(new.target===Entity) throw new Error('Entity is abstract');
+    this._id=id; this._active=true;
+  }
+  get id(){ return this._id; }
+  // Abstract — subclasses MUST override
+  draw(ctx){ throw new Error(`draw() abstract in ${this.constructor.name}`); }
+}
+
+// ─────────────────────────────────────────────────
+//  BOARD POINT — extends Entity
+//  One of 24 intersections on the board
+// ─────────────────────────────────────────────────
+class BoardPoint extends Entity {
+  constructor(id, col, row){
+    super(id);
+    this.col=col; this.row=row;   // grid coords 0-6
+    this.x=0; this.y=0;           // pixel coords set by renderer
+    this.occupant=null;            // null | 1 | 2
+    this.neighbors=new Set();      // Set<pointId> — ONLY along drawn lines
+  }
+  isEmpty(){ return this.occupant===null; }
+  addNeighbor(id){ this.neighbors.add(id); }
+
+  // Polymorphic draw — empty dot or game piece
+  draw(ctx, isSelected, inMillFlash, isValidTarget, R){
+    const {x,y}=this;
+
+    // valid-move target glow
+    if(isValidTarget){
+      ctx.beginPath(); ctx.arc(x,y,R*1.1,0,Math.PI*2);
+      ctx.fillStyle='rgba(255,220,80,0.13)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(x,y,R*0.5,0,Math.PI*2);
+      ctx.fillStyle='rgba(255,220,80,0.5)'; ctx.fill();
+    }
+    // selection ring
+    if(isSelected){
+      ctx.beginPath(); ctx.arc(x,y,R*1.05,0,Math.PI*2);
+      ctx.strokeStyle='rgba(255,220,80,0.9)'; ctx.lineWidth=2.5; ctx.stroke();
+    }
+    // mill flash pulse
+    if(inMillFlash){
+      ctx.beginPath(); ctx.arc(x,y,R*1.08,0,Math.PI*2);
+      ctx.fillStyle='rgba(220,60,40,0.28)'; ctx.fill();
+    }
+
+    if(this.occupant){
+      const blk=(this.occupant===1);
+      // shadow
+      ctx.beginPath(); ctx.arc(x+1.5,y+2.5,R*0.82,0,Math.PI*2);
+      ctx.fillStyle='rgba(0,0,0,0.4)'; ctx.fill();
+      // body
+      const g=ctx.createRadialGradient(x-R*0.3,y-R*0.3,R*0.04,x,y,R*0.84);
+      if(blk){
+        g.addColorStop(0,isSelected?'#999':'#555');
+        g.addColorStop(1,isSelected?'#2a2a2a':'#060606');
+      } else {
+        g.addColorStop(0,isSelected?'#ffffff':'#f0f0e8');
+        g.addColorStop(1,isSelected?'#cccccc':'#aaaaaa');
+      }
+      ctx.beginPath(); ctx.arc(x,y,R*0.84,0,Math.PI*2);
+      ctx.fillStyle=g; ctx.fill();
+      // rim
+      ctx.beginPath(); ctx.arc(x,y,R*0.84,0,Math.PI*2);
+      ctx.strokeStyle=blk?'rgba(255,255,255,0.1)':'rgba(0,0,0,0.15)';
+      ctx.lineWidth=1.5; ctx.stroke();
+      // selection highlight ring
+      if(isSelected){
+        ctx.beginPath(); ctx.arc(x,y,R*0.86,0,Math.PI*2);
+        ctx.strokeStyle='#e8b84b'; ctx.lineWidth=2.5; ctx.stroke();
+      }
+      // shine
+      ctx.beginPath(); ctx.arc(x-R*0.3,y-R*0.32,R*0.22,0,Math.PI*2);
+      ctx.fillStyle=blk?'rgba(255,255,255,0.16)':'rgba(255,255,255,0.75)';
+      ctx.fill();
+    } else {
+      // empty intersection dot
+      ctx.beginPath(); ctx.arc(x,y,isValidTarget?5.5:3.5,0,Math.PI*2);
+      ctx.fillStyle=isValidTarget?'rgba(240,200,80,0.85)':'rgba(90,52,16,0.7)';
+      ctx.fill();
+    }
+  }
+}
+
+// ─────────────────────────────────────────────────
+//  MILL — extends Entity
+//  Three points forming a row
+// ─────────────────────────────────────────────────
+class Mill extends Entity {
+  constructor(id, pts){ super(id); this.pts=pts; } // pts = [id,id,id]
+  check(pointMap, player){ return this.pts.every(id=>pointMap.get(id).occupant===player); }
+  draw(){} // logic only
+}
+
+// ─────────────────────────────────────────────────
+//  BOARD — static graph builder
+//
+//  Standard Nine Men's Morris numbering:
+//
+//   0 ──────── 1 ──────── 2        row 0
+//   │          │          │
+//   │  3 ───── 4 ───── 5  │        row 1
+//   │  │       │       │  │
+//   │  │  6 ── 7 ── 8  │  │        row 2
+//   │  │  │         │  │  │
+//   9 10 11        12 13 14        row 3 (mid)
+//   │  │  │         │  │  │
+//   │  │ 15 ──16 ──17  │  │        row 4
+//   │  │       │       │  │
+//   │ 18 ─────19 ─────20  │        row 5
+//   │          │          │
+//  21 ──────── 22 ──────── 23      row 6
+//
+//  ── ADJACENCY (only along the lines drawn above) ──
+//  Outer square sides:
+//    top:    0-1, 1-2
+//    right:  2-14, 14-23
+//    bottom: 23-22, 22-21
+//    left:   21-9, 9-0
+//  Middle square sides:
+//    top:    3-4, 4-5
+//    right:  5-13, 13-20
+//    bottom: 20-19, 19-18
+//    left:   18-10, 10-3
+//  Inner square sides:
+//    top:    6-7, 7-8
+//    right:  8-12, 12-17
+//    bottom: 17-16, 16-15
+//    left:   15-11, 11-6
+//  Spokes (connecting mid-side points between squares):
+//    top:    1-4, 4-7
+//    left:   9-10, 10-11
+//    right: 12-13, 13-14
+//    bottom:16-19, 19-22
+//
+//  ── MILLS (all 16 rows of 3) ──
+//  Outer:  [0,1,2] [2,14,23] [23,22,21] [21,9,0]
+//  Middle: [3,4,5] [5,13,20] [20,19,18] [18,10,3]
+//  Inner:  [6,7,8] [8,12,17] [17,16,15] [15,11,6]
+//  Spokes: [1,4,7] [14,13,12] [22,19,16] [9,10,11]
+// ─────────────────────────────────────────────────
+class Board {
+  static buildGraph(){
+    // [col, row] on a 0-6 grid
+    const COORDS=[
+      [0,0],[3,0],[6,0],  //  0  1  2
+      [1,1],[3,1],[5,1],  //  3  4  5
+      [2,2],[3,2],[4,2],  //  6  7  8
+      [0,3],[1,3],[2,3],  //  9 10 11
+      [4,3],[5,3],[6,3],  // 12 13 14
+      [2,4],[3,4],[4,4],  // 15 16 17
+      [1,5],[3,5],[5,5],  // 18 19 20
+      [0,6],[3,6],[6,6],  // 21 22 23
+    ];
+    const pts=new Map();
+    COORDS.forEach(([col,row],i)=>pts.set(i,new BoardPoint(i,col,row)));
+
+    // Verified adjacency — ONLY connected points along drawn lines
+    // Each pair listed once then made bidirectional below
+    const EDGES=[
+      // Outer square
+      [0,1],[1,2],         // top
+      [2,14],[14,23],      // right
+      [23,22],[22,21],     // bottom
+      [21,9],[9,0],        // left
+      // Middle square
+      [3,4],[4,5],
+      [5,13],[13,20],
+      [20,19],[19,18],
+      [18,10],[10,3],
+      // Inner square
+      [6,7],[7,8],
+      [8,12],[12,17],
+      [17,16],[16,15],
+      [15,11],[11,6],
+      // 4 spokes
+      [1,4],[4,7],         // top spoke
+      [9,10],[10,11],      // left spoke
+      [12,13],[13,14],     // right spoke
+      [16,19],[19,22],     // bottom spoke
+    ];
+    // Add both directions
+    EDGES.forEach(([a,b])=>{ pts.get(a).addNeighbor(b); pts.get(b).addNeighbor(a); });
+
+    // 16 mills
+    const MILL_DEFS=[
+      [0,1,2],[2,14,23],[23,22,21],[21,9,0],   // outer square
+      [3,4,5],[5,13,20],[20,19,18],[18,10,3],   // middle square
+      [6,7,8],[8,12,17],[17,16,15],[15,11,6],   // inner square
+      [1,4,7],[9,10,11],[12,13,14],[22,19,16],  // 4 spokes
+    ];
+    const mills=MILL_DEFS.map((def,i)=>new Mill(i,def));
+    return {pts,mills};
+  }
+}
+
+// ─────────────────────────────────────────────────
+//  PLAYER — abstract base (encapsulation)
+// ─────────────────────────────────────────────────
+class Player {
+  #inHand; #onBoard; #mills; #captured;
+  constructor(id,name){
+    if(new.target===Player) throw new Error('Player is abstract');
+    this.id=id; this.name=name;
+    this.#inHand=9; this.#onBoard=0; this.#mills=0; this.#captured=0;
+  }
+  get piecesInHand()  { return this.#inHand; }
+  get piecesOnBoard() { return this.#onBoard; }
+  get millsFormed()   { return this.#mills; }
+  get captured()      { return this.#captured; }
+  get total()         { return this.#inHand+this.#onBoard; }
+  placePiece()   { this.#inHand--;  this.#onBoard++; }
+  removePiece()  { this.#onBoard--; }
+  recordMill()   { this.#mills++; }
+  recordCapture(){ this.#captured++; }
+  canFly()        { return this.#inHand===0 && this.#onBoard===3; }
+  isEliminated()  { return this.total<3; }
+  isPlacing()     { return this.#inHand>0; }
+}
+
+// Human — extends Player
+class HumanPlayer extends Player {
+  constructor(id,name){ super(id,name); }
+  isHuman(){ return true; }
+}
+
+// ─────────────────────────────────────────────────
+//  AI PLAYER — extends Player (polymorphism)
+// ─────────────────────────────────────────────────
+class AIPlayer extends Player {
+  constructor(id,name){ super(id,name); }
+  isHuman(){ return false; }
+
+  decide(game){
+    const pts=game.points, me=this.id, opp=me===1?2:1, mills=game.mills;
+    if(this.isPlacing()){
+      const best=this._completeMill(pts,mills,me)
+               ??this._completeMill(pts,mills,opp)
+               ??this._bestStrategic(pts,mills);
+      return {type:'place',point:best};
+    }
+    const myPts=[...pts.values()].filter(p=>p.occupant===me);
+    const fly=this.canFly();
+    let best=null,bestS=-Infinity;
+    for(const from of myPts){
+      const targets=fly
+        ?[...pts.values()].filter(p=>p.isEmpty())
+        :[...from.neighbors].map(n=>pts.get(n)).filter(p=>p.isEmpty());
+      for(const to of targets){
+        const s=this._scoreMove(pts,mills,me,opp,from.id,to.id);
+        if(s>bestS){bestS=s;best={from:from.id,to:to.id};}
+      }
+    }
+    return {type:'move',...best};
+  }
+
+  _completeMill(pts,mills,player){
+    for(const m of mills){
+      const mine=m.pts.filter(id=>pts.get(id).occupant===player);
+      const empty=m.pts.filter(id=>pts.get(id).isEmpty());
+      if(mine.length===2&&empty.length===1) return empty[0];
+    }
+    return null;
+  }
+  _bestStrategic(pts,mills){
+    const empty=[...pts.values()].filter(p=>p.isEmpty());
+    let best=null,bestC=-1;
+    for(const p of empty){
+      const c=mills.filter(m=>m.pts.includes(p.id)).length;
+      if(c>bestC){bestC=c;best=p.id;}
+    }
+    return best;
+  }
+  _scoreMove(pts,mills,me,opp,fId,tId){
+    pts.get(fId).occupant=null; pts.get(tId).occupant=me;
+    let s=0;
+    if(mills.some(m=>m.check(pts,me))) s+=10;
+    s+=mills.filter(m=>m.pts.filter(id=>pts.get(id).occupant===me).length===2).length*3;
+    s-=mills.filter(m=>m.check(pts,opp)).length*6;
+    pts.get(fId).occupant=me; pts.get(tId).occupant=null;
+    return s;
+  }
+  chooseRemove(pts,mills,opp){
+    const oppPts=[...pts.values()].filter(p=>p.occupant===opp);
+    const oppMillIds=new Set();
+    mills.forEach(m=>{if(m.check(pts,opp)) m.pts.forEach(id=>oppMillIds.add(id));});
+    const pool=oppPts.filter(p=>!oppMillIds.has(p.id));
+    const src=pool.length>0?pool:oppPts;
+    let best=src[0].id,bestBreak=-1;
+    for(const p of src){
+      const br=mills.filter(m=>m.pts.includes(p.id)).length;
+      if(br>bestBreak){bestBreak=br;best=p.id;}
+    }
+    return best;
+  }
+}
+
+// ─────────────────────────────────────────────────
+//  GAME ENGINE — all logic, private state
+// ─────────────────────────────────────────────────
+class NineMensMorrisGame {
+  #phase; #turn; #selected; #millFlash; #validMoves; #over; #pn;
+
+  constructor(mode){
+    this.mode=mode;
+    const {pts,mills}=Board.buildGraph();
+    this.points=pts; this.mills=mills;
+    this.p1=new HumanPlayer(1,'Black');
+    this.p2=mode==='ai'?new AIPlayer(2,'White (AI)'):new HumanPlayer(2,'White');
+    this.#phase='placing'; this.#turn=1; this.#selected=null;
+    this.#millFlash=new Set(); this.#validMoves=new Set();
+    this.#over=false; this.#pn=1;
+  }
+
+  get phase()      {return this.#phase;}
+  get turn()       {return this.#turn;}
+  get selected()   {return this.#selected;}
+  get millFlash()  {return this.#millFlash;}
+  get validMoves() {return this.#validMoves;}
+  get over()       {return this.#over;}
+  get phaseNum()   {return this.#pn;}
+  cur()  {return this.#turn===1?this.p1:this.p2;}
+  opp()  {return this.#turn===1?this.p2:this.p1;}
+
+  _millsAt(pid,player){
+    return this.mills.filter(m=>m.pts.includes(pid)&&m.check(this.points,player));
+  }
+  _millIds(player){
+    const ids=new Set();
+    this.mills.forEach(m=>{if(m.check(this.points,player)) m.pts.forEach(id=>ids.add(id));});
+    return ids;
+  }
+
+  handleClick(pid){
+    if(this.#over) return;
+    const pt=this.points.get(pid);
+    const cur=this.cur(), opp=this.opp();
+
+    // ── REMOVING phase: must click an opponent piece not in a mill ──
+    if(this.#phase==='removing'){
+      // clicked empty square or own piece
+      if(pt.occupant!==opp.id){ SFX.wrong(); return; }
+      const oppIds=this._millIds(opp.id);
+      const allProtected=[...this.points.values()]
+        .filter(p=>p.occupant===opp.id).every(p=>oppIds.has(p.id));
+      // clicked a mill-protected piece (and not all are protected)
+      if(oppIds.has(pid)&&!allProtected){ SFX.protected(); return; }
+      pt.occupant=null;
+      opp.removePiece();
+      cur.recordCapture();
+      SFX.capture();
+      this.#millFlash.clear();
+      this.#phase='placing';
+      this._checkWin();
+      if(!this.#over) this._next();
+      return;
+    }
+
+    // ── PLACING phase: click any empty point ──
+    if(cur.isPlacing()){
+      if(!pt.isEmpty()){ SFX.wrong(); return; } // already occupied
+      pt.occupant=cur.id; cur.placePiece();
+      SFX.place();
+      if(this._millsAt(pid,cur.id).length>0){
+        cur.recordMill();
+        this._millIds(cur.id).forEach(id=>this.#millFlash.add(id));
+        this.#phase='removing';
+        SFX.mill();
+      } else {
+        this._checkWin();
+        if(!this.#over) this._next();
+      }
+      this._updatePn();
+      return;
+    }
+
+    // ── MOVING phase: select own piece, then click target ──
+    if(this.#phase==='moving'||(this.#phase==='placing'&&!cur.isPlacing())){
+      if(pt.occupant===cur.id){
+        // --- Selecting own piece ---
+        // First compute valid moves for this piece
+        const moves=[];
+        if(cur.canFly()){
+          this.points.forEach((p,id)=>{if(p.isEmpty()) moves.push(id);});
+        } else {
+          pt.neighbors.forEach(n=>{
+            if(this.points.get(n).isEmpty()) moves.push(n);
+          });
+        }
+        if(moves.length===0){
+          // Piece is completely trapped — no adjacent empty points
+          SFX.stuck();
+          return;
+        }
+        this.#selected=pid;
+        this.#validMoves.clear();
+        moves.forEach(id=>this.#validMoves.add(id));
+        SFX.select();
+        return;
+      }
+
+      // Clicked opponent piece during normal moving — not allowed
+      if(pt.occupant===opp.id){ SFX.wrong(); return; }
+
+      if(this.#selected!==null&&this.#validMoves.has(pid)){
+        // --- Valid move target clicked ---
+        this.points.get(this.#selected).occupant=null;
+        pt.occupant=cur.id;
+        this.#selected=null; this.#validMoves.clear();
+        SFX.move();
+        if(this._millsAt(pid,cur.id).length>0){
+          cur.recordMill();
+          this._millIds(cur.id).forEach(id=>this.#millFlash.add(id));
+          this.#phase='removing';
+          SFX.mill();
+        } else {
+          this._checkWin();
+          if(!this.#over) this._next();
+        }
+        this._updatePn();
+        return;
+      }
+
+      // Clicked empty non-target square (no piece selected, or wrong target)
+      if(this.#selected!==null && pt.isEmpty() && !this.#validMoves.has(pid)){
+        SFX.wrong(); // can't jump there — no line
+      }
+      this.#selected=null; this.#validMoves.clear();
+    }
+  }
+
+  _updatePn(){
+    if(this.p1.isPlacing()||this.p2.isPlacing()){this.#pn=1;return;}
+    this.#pn=(this.p1.canFly()||this.p2.canFly())?3:2;
+    if(this.#phase==='placing') this.#phase='moving';
+  }
+
+  _next(){
+    this.#turn=this.#turn===1?2:1;
+    this.#selected=null; this.#validMoves.clear();
+    this._updatePn();
+    if(!this.cur().isPlacing()&&this.#phase==='placing') this.#phase='moving';
+    this._checkBlocked();
+  }
+
+  _checkBlocked(){
+    const c=this.cur();
+    if(c.isPlacing()||c.canFly()) return;
+    const ok=[...this.points.values()].filter(p=>p.occupant===c.id)
+      .some(p=>[...p.neighbors].some(n=>this.points.get(n).isEmpty()));
+    if(!ok){this.#over=true;this._win(this.opp());}
+  }
+
+  _checkWin(){
+    if(this.opp().isEliminated()){this.#over=true;this._win(this.cur());}
+  }
+
+  _win(winner){
+    this.#over=true;
+    const isP1=(winner.id===1);
+    setTimeout(()=>{
+      if(isP1||this.mode==='pvp') SFX.win(); else SFX.lose();
+      const t=document.getElementById('modalTrophy');
+      const h=document.getElementById('modalTitle');
+      const s=document.getElementById('modalSub');
+      const sc=document.getElementById('modalScores');
+      t.textContent= isP1?'🏆':'🎖';
+      h.textContent= winner.name+' Wins!';
+      s.textContent= this.mode==='ai'&&!isP1
+        ?'The AI wins this round. Try again!'
+        :'Congratulations — well played!';
+      sc.innerHTML=`
+        <div class="mscore">
+          <div class="mscore-name">Black</div>
+          <div class="mscore-val">${this.p1.captured}</div>
+        </div>
+        <div class="modal-divider"></div>
+        <div class="mscore">
+          <div class="mscore-name">White</div>
+          <div class="mscore-val">${this.p2.captured}</div>
+        </div>`;
+      document.getElementById('overlay').classList.add('show');
+    },350);
+  }
+
+  doAI(){
+    if(this.#over||this.#turn!==2||this.p2.isHuman()) return;
+    const ai=this.p2;
+    if(this.#phase==='removing'){
+      const r=ai.chooseRemove(this.points,this.mills,1);
+      this.handleClick(r);
+      SFX.aiMove();
+      return;
+    }
+    const act=ai.decide(this);
+    if(!act) return;
+    if(act.type==='place'){
+      this.handleClick(act.point);
+    } else {
+      this.handleClick(act.from);
+      this.handleClick(act.to);
+    }
+    SFX.aiMove();
+    if(this.#phase==='removing'){
+      setTimeout(()=>{
+        const r=ai.chooseRemove(this.points,this.mills,1);
+        this.handleClick(r);
+        SFX.capture();
+        ctrl._updateUI();
+      },520);
+    }
+  }
+}
+
+// ─────────────────────────────────────────────────
+//  RENDERER — draws the board on canvas
+// ─────────────────────────────────────────────────
+class Renderer {
+  constructor(canvas,game){
+    this.cv=canvas; this.ctx=canvas.getContext('2d');
+    this.game=game; this.R=18; this.S=0; this.ox=0; this.oy=0;
+    this._resize(); window.addEventListener('resize',()=>this._resize());
+  }
+
+  _resize(){
+    const area=document.getElementById('board-area');
+    const sz=Math.min(area.clientWidth,area.clientHeight)*0.87;
+    this.cv.width=sz; this.cv.height=sz;
+    this.S=sz/7.4; this.R=this.S*0.37;
+    this.ox=sz/2; this.oy=sz/2;
+    this._reposition();
+  }
+
+  _reposition(){
+    const COORDS=[[0,0],[3,0],[6,0],[1,1],[3,1],[5,1],[2,2],[3,2],[4,2],
+      [0,3],[1,3],[2,3],[4,3],[5,3],[6,3],[2,4],[3,4],[4,4],
+      [1,5],[3,5],[5,5],[0,6],[3,6],[6,6]];
+    const {S,ox,oy}=this;
+    COORDS.forEach(([col,row],i)=>{
+      const pt=this.game.points.get(i);
+      if(pt){pt.x=ox+(col-3)*S; pt.y=oy+(row-3)*S;}
+    });
+  }
+
+  hitTest(mx,my){
+    let best=null,bD=Infinity;
+    this.game.points.forEach((pt,id)=>{
+      const d=Math.hypot(mx-pt.x,my-pt.y);
+      if(d<this.R*1.65&&d<bD){bD=d;best=id;}
+    });
+    return best;
+  }
+
+  draw(){
+    const ctx=this.ctx,W=this.cv.width,H=this.cv.height,g=this.game;
+
+    // ── wood background ──
+    const bg=ctx.createLinearGradient(0,0,W,H);
+    bg.addColorStop(0,'#be8840'); bg.addColorStop(0.35,'#d4a060');
+    bg.addColorStop(0.65,'#c49050'); bg.addColorStop(1,'#aa7028');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+    // wood grain
+    ctx.save(); ctx.globalAlpha=0.045;
+    for(let i=0;i<32;i++){
+      ctx.beginPath();
+      ctx.moveTo(0,i*(H/16)+Math.sin(i*0.9)*6);
+      ctx.lineTo(W,i*(H/16)+Math.sin(i*0.9+1)*6);
+      ctx.strokeStyle='#5a2e08'; ctx.lineWidth=1+(i%4===0?1.5:0); ctx.stroke();
+    }
+    ctx.restore();
+
+    // vignette
+    ctx.save();
+    const vig=ctx.createRadialGradient(W/2,H/2,W*0.25,W/2,H/2,W*0.75);
+    vig.addColorStop(0,'rgba(0,0,0,0)'); vig.addColorStop(1,'rgba(0,0,0,0.22)');
+    ctx.fillStyle=vig; ctx.fillRect(0,0,W,H); ctx.restore();
+
+    // ── border ──
+    const bw=W*0.028;
+    const bgrad=ctx.createLinearGradient(0,0,0,H);
+    bgrad.addColorStop(0,'#7a4010'); bgrad.addColorStop(1,'#4a2008');
+    ctx.fillStyle=bgrad;
+    ctx.fillRect(0,0,W,bw); ctx.fillRect(0,H-bw,W,bw);
+    ctx.fillRect(0,0,bw,H); ctx.fillRect(W-bw,0,bw,H);
+    ctx.strokeStyle='rgba(255,180,80,0.25)'; ctx.lineWidth=1.5;
+    ctx.strokeRect(bw+5,bw+5,W-bw*2-10,H-bw*2-10);
+    ctx.strokeStyle='rgba(60,20,0,0.5)'; ctx.lineWidth=2;
+    ctx.strokeRect(bw+2,bw+2,W-bw*2-4,H-bw*2-4);
+
+    // ── board lines ──
+    this._drawLines(ctx);
+
+    // ── points / pieces ──
+    const mf=g.millFlash, vm=g.validMoves, sel=g.selected;
+    g.points.forEach((pt,id)=>pt.draw(ctx,id===sel,mf.has(id),vm.has(id),this.R));
+  }
+
+  _drawLines(ctx){
+    const p=this.game.points;
+    ctx.strokeStyle='#5c3410'; ctx.lineWidth=2.5; ctx.lineCap='round';
+
+    // outer square
+    this._ln(ctx,p,0,1);this._ln(ctx,p,1,2);
+    this._ln(ctx,p,2,14);this._ln(ctx,p,14,23);
+    this._ln(ctx,p,23,22);this._ln(ctx,p,22,21);
+    this._ln(ctx,p,21,9);this._ln(ctx,p,9,0);
+    // middle square
+    this._ln(ctx,p,3,4);this._ln(ctx,p,4,5);
+    this._ln(ctx,p,5,13);this._ln(ctx,p,13,20);
+    this._ln(ctx,p,20,19);this._ln(ctx,p,19,18);
+    this._ln(ctx,p,18,10);this._ln(ctx,p,10,3);
+    // inner square
+    this._ln(ctx,p,6,7);this._ln(ctx,p,7,8);
+    this._ln(ctx,p,8,12);this._ln(ctx,p,12,17);
+    this._ln(ctx,p,17,16);this._ln(ctx,p,16,15);
+    this._ln(ctx,p,15,11);this._ln(ctx,p,11,6);
+    // 4 spokes
+    this._ln(ctx,p,1,4);this._ln(ctx,p,4,7);     // top
+    this._ln(ctx,p,9,10);this._ln(ctx,p,10,11);  // left
+    this._ln(ctx,p,12,13);this._ln(ctx,p,13,14); // right
+    this._ln(ctx,p,16,19);this._ln(ctx,p,19,22); // bottom
+
+    // corner accent squares
+    const corners=[0,2,21,23,3,5,18,20];
+    corners.forEach(id=>{
+      const pt=p.get(id);
+      ctx.save(); ctx.translate(pt.x,pt.y); ctx.rotate(Math.PI/4);
+      ctx.fillStyle='rgba(92,52,16,0.6)'; ctx.fillRect(-4,-4,8,8); ctx.restore();
+    });
+    // inner corner accent squares
+    [6,8,15,17].forEach(id=>{
+      const pt=p.get(id);
+      ctx.save(); ctx.translate(pt.x,pt.y); ctx.rotate(Math.PI/4);
+      ctx.fillStyle='rgba(92,52,16,0.5)'; ctx.fillRect(-3,-3,6,6); ctx.restore();
+    });
+  }
+
+  _ln(ctx,pts,a,b){
+    const pa=pts.get(a),pb=pts.get(b);
+    ctx.beginPath(); ctx.moveTo(pa.x,pa.y); ctx.lineTo(pb.x,pb.y); ctx.stroke();
+  }
+}
+
+// ─────────────────────────────────────────────────
+//  CONTROLLER — wires everything together
+// ─────────────────────────────────────────────────
+class GameController {
+  constructor(){
+    this.cv=document.getElementById('gameCanvas');
+    this.mode='pvp'; this.game=null; this.rend=null;
+    this._anim=null; this._aiT=null;
+  }
+
+  init(mode){
+    this.mode=mode;
+    cancelAnimationFrame(this._anim); clearTimeout(this._aiT);
+    document.getElementById('overlay').classList.remove('show');
+    this.game=new NineMensMorrisGame(mode);
+    this.rend=new Renderer(this.cv,this.game);
+    this.cv.onclick=(e)=>this._click(e);
+    this.cv.onmousemove=(e)=>{
+      const id=this.rend.hitTest(e.offsetX,e.offsetY);
+      this.cv.style.cursor=id!==null?'pointer':'default';
+    };
+    this._loop(); this._updateUI();
+    showToast('Game started — Black places first');
+  }
+
+  _click(e){
+    SFX.unlock(); // unlock AudioContext on first real user gesture
+    const g=this.game;
+    if(g.over) return;
+    if(!g.cur().isHuman()&&g.phase!=='removing') return;
+    const id=this.rend.hitTest(e.offsetX,e.offsetY);
+    if(id===null) return;
+    g.handleClick(id);
+    this._updateUI();
+    if(!g.over&&!g.cur().isHuman()){
+      this._aiT=setTimeout(()=>{
+        g.doAI(); this._updateUI();
+        if(!g.over&&!g.cur().isHuman())
+          setTimeout(()=>{g.doAI();this._updateUI();},550);
+      },460);
+    }
+  }
+
+  _loop(){
+    if(this.rend) this.rend.draw();
+    this._anim=requestAnimationFrame(()=>this._loop());
+  }
+
+  _updateUI(){
+    const g=this.game; if(!g) return;
+    const cur=g.cur();
+
+    // Status message
+    let msg='';
+    if(g.phase==='removing') msg=`${cur.name} formed a MILL — remove an opponent piece`;
+    else if(g.over) msg='Game over';
+    else if(cur.isPlacing()) msg=`${cur.name}'s turn — place a piece`;
+    else if(cur.canFly())    msg=`${cur.name} is flying — move to any empty point`;
+    else if(g.selected!==null) msg=`${cur.name} — click a highlighted point to move`;
+    else                       msg=`${cur.name}'s turn — select a piece to move`;
+    document.getElementById('statusMsg').textContent=msg;
+
+    // Phase tracker
+    const pn=g.phaseNum;
+    [1,2,3].forEach(n=>{
+      document.getElementById('ph'+n).classList.toggle('active',pn===n);
+    });
+
+    // Player cards
+    const upd=(pl,ci,h,b,m,cp,ti,ni)=>{
+      document.getElementById(ci).classList.toggle('active',g.turn===pl.id&&!g.over);
+      document.getElementById(h).textContent=pl.piecesInHand;
+      document.getElementById(b).textContent=pl.piecesOnBoard;
+      document.getElementById(m).textContent=pl.millsFormed;
+      document.getElementById(cp).textContent=pl.captured;
+      document.getElementById(ni).textContent=pl.name;
+      const tray=document.getElementById(ti); tray.innerHTML='';
+      for(let i=0;i<9;i++){
+        const d=document.createElement('div');
+        d.className='ptray-piece '+(pl.id===1?'p1':'p2');
+        if(i>=pl.piecesInHand+pl.piecesOnBoard) d.classList.add('spent');
+        tray.appendChild(d);
+      }
+    };
+    upd(g.p1,'card1','hand1','board1','mills1','cap1','ptray1','name1');
+    upd(g.p2,'card2','hand2','board2','mills2','cap2','ptray2','name2');
+    document.getElementById('label2').textContent=this.mode==='ai'?'Computer':'Player 2';
+  }
+}
+
+// ─────────────────────────────────────────────────
+//  TOAST
+// ─────────────────────────────────────────────────
+let _toastT=null;
+function showToast(msg,dur=2200){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(_toastT);
+  _toastT=setTimeout(()=>el.classList.remove('show'),dur);
+}
+
+// ─────────────────────────────────────────────────
+//  BOOTSTRAP
+// ─────────────────────────────────────────────────
+const ctrl=new GameController();
+let currentMode='pvp';
+
+function setMode(m){
+  SFX.unlock();
+  currentMode=m;
+  document.getElementById('btnPvP').classList.toggle('active',m==='pvp');
+  document.getElementById('btnAI').classList.toggle('active',m==='ai');
+  newGame();
+}
+function newGame(){ SFX.unlock(); ctrl.init(currentMode); }
+function toggleSound(){
+  SFX.unlock();
+  SFX.on=!SFX.on;
+  const b=document.getElementById('soundBtn');
+  b.textContent=SFX.on?'🔊':'🔇';
+  b.classList.toggle('on',SFX.on);
+  showToast(SFX.on?'Sound on':'Sound off',1200);
+}
+window.onload=()=>newGame();
+window.onresize=()=>{if(ctrl.rend) ctrl.rend._resize();};
+</script>
+</body>
+</html>
